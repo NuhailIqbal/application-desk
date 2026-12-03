@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14192e">
+<title>Application Desk</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script defer src="/assets/desk.js"></script>
+</head>
+<body>
+<div id="signin" class="signin" hidden>
+  <form id="login-form" class="login-card">
+    <div class="mark" aria-hidden="true">AD</div>
+    <h1>Application Desk</h1>
+    <p>Sign in to your private workspace.</p>
+    <label>Owner token <input name="token" type="password" autocomplete="current-password" required></label>
+    <button class="button primary" type="submit">Open workspace</button>
+    <p id="login-feedback" role="alert"></p>
+  </form>
+</div>
+<div id="desk" class="shell" hidden>
+  <aside class="sidebar">
+    <div class="brand"><div class="mark" aria-hidden="true">AD</div><div>Application <strong>Desk</strong></div></div>
+    <nav aria-label="Workspace">
+      <button class="nav-item active" data-view="applications" aria-current="page"><span aria-hidden="true">▤</span> Applications</button>
+      <button class="nav-item" data-view="activity"><span aria-hidden="true">◷</span> Activity</button>
+      <button class="nav-item" data-view="agents"><span aria-hidden="true">⚙</span> Agents &amp; API</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div id="sidebar-agents"></div>
+      <div class="workspace-mode"><span class="connection-dot"></span><span id="mode">Private workspace</span></div>
+      <button id="logout" class="nav-item signout" hidden>Sign out</button>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div id="workspace-date"></div>
+      <div class="actions">
+        <button id="refresh" class="icon-button" type="button" aria-label="Refresh workspace" title="Refresh">↻</button>
+        <a class="button secondary" href="/api/export.csv" download>Export CSV</a>
+        <button id="new-application" class="button primary" type="button"><b aria-hidden="true">+</b> Log application</button>
+      </div>
+    </header>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <section id="overview">
+      <div class="page-heading"><h1>Applications</h1><p>See what your agents applied for and which opportunities need your attention.</p></div>
+      <div id="metrics" class="metrics"></div>
+      <div class="insights">
+        <section class="panel attention"><div class="panel-heading"><h2>Needs attention</h2><span id="attention-count" class="pill"></span></div><div id="attention-list"></div></section>
+        <section class="panel pipeline"><div class="panel-heading"><h2>Pipeline</h2></div><div id="pipeline"></div><div class="pay-summary"><h3>Listed salary ranges</h3><div id="pay-summary"></div></div></section>
+      </div>
+      <section class="panel applications">
+        <div class="panel-heading application-heading">
+          <div><h2>All applications</h2><p id="filter-count"></p></div>
+          <div class="filters">
+            <input id="search" type="search" placeholder="Search company or role" aria-label="Search company or role">
+            <select id="stage-filter" aria-label="Filter by stage"><option value="">All stages</option></select>
+            <select id="agent-filter" aria-label="Filter by agent"><option value="">All sources</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Company / role</th><th>Stage</th><th>Salary</th><th>Source</th><th>Applied</th></tr></thead>
+          <tbody id="application-list"></tbody></table>
+        </div>
+      </section>
+    </section>
+    <section id="activity-view" hidden>
+      <div class="page-heading"><h1>Activity</h1><p>Changes reported by you and your agents.</p></div>
+      <section id="activity-list" class="panel activity-list"></section>
+    </section>
+    <section id="agents-view" hidden>
+      <div class="page-heading"><h1>Agents &amp; API</h1><p>Give each agent a separate key for reporting its own applications and outcomes.</p></div>
+      <div class="agent-grid">
+        <section class="panel"><div class="panel-heading"><h2>Agent keys</h2><button id="new-agent" class="button primary">Add agent</button></div><div id="agent-list"></div></section>
+        <section class="panel api-guide"><h2>Connect an agent</h2>
+          <p>Send its key as a Bearer token. Keep one stable external ID per application.</p>
+          <dl><dt>Report application</dt><dd><code>PUT /api/agent/applications/{external_id}</code></dd>
+          <dt>Update outcome</dt><dd><code>PATCH /api/agent/applications/{external_id}</code></dd>
+          <dt>Read its own applications</dt><dd><code>GET /api/agent/applications</code></dd></dl>
+          <div class="actions"><a class="button secondary" href="/docs" target="_blank" rel="noopener">API reference ↗</a><button id="copy-setup" class="button secondary">Copy setup instructions</button></div>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog id="dialog"><div id="dialog-content"></div></dialog>
+</body>
+</html>
