@@ -1,0 +1,8 @@
+.venv
+.git
+data
+.env*
+docs
+tests
+__pycache__
+*.sqlite*

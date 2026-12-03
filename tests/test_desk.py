@@ -1,11 +1,14 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import os
 import secrets
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+from psycopg import connect, sql
+from psycopg.conninfo import make_conninfo
 
 import app as desk
 
@@ -21,9 +24,21 @@ class DeskTest(unittest.TestCase):
     def setUp(self):
         folder = self.enterContext(TemporaryDirectory())
         self.token = secrets.token_urlsafe(32)
+        test_dsn = os.environ.get("DESK_TEST_POSTGRES", "")
+        if test_dsn:
+            schema = "desk_test_" + secrets.token_hex(8)
+            with connect(test_dsn) as connection:
+                connection.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+            self.addCleanup(self.remove_test_schema, test_dsn, schema)
+            test_dsn = make_conninfo(test_dsn, options=f"-c search_path={schema}")
         self.enterContext(patch.multiple(desk, DEMO=False, OWNER_TOKEN=self.token,
-                                         COOKIE_SECURE=False, DB_PATH=Path(folder) / "desk.sqlite"))
+                                         COOKIE_SECURE=False, DB_PATH=Path(folder) / "desk.sqlite",
+                                         DATABASE_URL=test_dsn))
         self.client = self.enterContext(TestClient(desk.app))
+
+    def remove_test_schema(self, dsn, schema):
+        with connect(dsn) as connection:
+            connection.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
 
     def login(self):
         result = self.client.post("/api/session", json={"token":self.token}, headers=DASH)

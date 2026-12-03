@@ -41,6 +41,20 @@ For agents running on another machine, host private mode on an HTTPS URL those a
 
 Build with `docker build -t application-desk .`. Mount a persistent volume at `/var/lib/application-desk` and use the container's port 8000. With a trusted reverse proxy or managed HTTPS ingress, inject `DESK_OWNER_TOKEN` and set `DESK_SECURE_COOKIE=1`. The image runs as an unprivileged user and stores its SQLite file in that volume.
 
+### Free personal deployment on Vercel and Neon
+
+Use Vercel Hobby for the FastAPI app and a Neon Free project for persistent PostgreSQL. This is for personal use within both plans' limits. Keep private records in Neon. Vercel imports the source from GitHub and uses the root FastAPI entry point.
+
+1. Create a Neon Free project and copy the pooled connection string with TLS (`sslmode=require`).
+2. Import the GitHub repository into a Vercel Hobby project. Select **FastAPI** if Vercel asks for a framework.
+3. Add these Production environment variables in Vercel's dashboard:
+   - `DESK_DATABASE_URL` — the Neon connection string.
+   - `DESK_OWNER_TOKEN` — a random token of at least 24 characters saved in your password manager.
+   - `DESK_SECURE_COOKIE` — `1`.
+4. Deploy, then check `/health` on the production HTTPS URL. Sign in in the browser and create one agent key per agent. Give the agents that production URL and their own keys.
+
+The hosted workspace starts empty. The app creates the PostgreSQL tables on first database use. Record storage stays in Neon across function restarts and redeploys. Keep demo mode unset on Vercel and configure secrets in the provider dashboard.
+
 ### Render deployment
 
 The `render.yaml` Blueprint provisions one Python web service and a persistent disk for SQLite. It starts in private mode, generates the owner token, and serves secure sign-in cookies. This uses a paid Render web service and disk. Review pricing before provisioning.
