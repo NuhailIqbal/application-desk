@@ -38,6 +38,16 @@ class DeskTest(unittest.TestCase):
     def report(self, headers):
         return self.client.put("/api/agent/applications/example-1", headers=headers, json=APPLICATION)
 
+    def test_host_readiness_exposes_no_private_data(self):
+        result = self.client.get("/health")
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json(), {"status": "ok"})
+        with TestClient(desk.app, base_url="https://desk.example") as client:
+            with patch.object(desk, "COOKIE_SECURE", True):
+                result = client.post("/api/session", json={"token": self.token}, headers=DASH)
+                self.assertIn("Secure", result.headers["Set-Cookie"])
+                self.assertEqual(client.get("/api/state").status_code, 200)
+
     def test_owner_data_requires_login_and_write_header(self):
         self.assertEqual(self.client.get("/api/state").status_code, 401)
         self.assertEqual(self.client.get("/api/export.csv").status_code, 401)

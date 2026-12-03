@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: application-desk
+    runtime: python
+    plan: starter
+    numInstances: 1
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -m uvicorn app:app --host 0.0.0.0 --port "$PORT"
+    healthCheckPath: /health
+    disk:
+      name: application-desk-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: DESK_DB
+        value: /var/data/desk.sqlite
+      - key: DESK_DEMO
+        value: "0"
+      - key: DESK_SECURE_COOKIE
+        value: "1"
+      - key: DESK_OWNER_TOKEN
+        generateValue: true

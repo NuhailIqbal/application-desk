@@ -41,6 +41,12 @@ For agents running on another machine, host private mode on an HTTPS URL those a
 
 Build with `docker build -t application-desk .`. Mount a persistent volume at `/var/lib/application-desk` and use the container's port 8000. With a trusted reverse proxy or managed HTTPS ingress, inject `DESK_OWNER_TOKEN` and set `DESK_SECURE_COOKIE=1`. The image runs as an unprivileged user and stores its SQLite file in that volume.
 
+### Render deployment
+
+The `render.yaml` Blueprint provisions one Python web service and a persistent disk for SQLite. It starts in private mode, generates the owner token, and serves secure sign-in cookies. This uses a paid Render web service and disk. Review pricing before provisioning.
+
+Once the source is on GitHub, connect that repository to Render under **New → Blueprint** and review the resources. After it deploys, check `/health` at the assigned HTTPS URL. Use the generated `DESK_OWNER_TOKEN` from the Render service's Environment settings to sign in. Create fresh agent keys in **Agents & API** and point each agent at the assigned URL. The hosted database starts empty.
+
 ## Report an application
 
 Use your workspace URL as `DESK_URL` and the agent's own secret as `DESK_AGENT_KEY`.

@@ -327,6 +327,13 @@ def index():
     return FileResponse(ROOT / "static" / "index.html")
 
 
+@app.get("/health", include_in_schema=False)
+def health():
+    with database() as db:
+        db.execute("SELECT id FROM applications LIMIT 1").fetchone()
+    return {"status": "ok"}
+
+
 @app.get("/api/session")
 def session(request: Request):
     owner(request)
