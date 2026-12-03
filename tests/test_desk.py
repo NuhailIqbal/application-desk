@@ -63,6 +63,11 @@ class DeskTest(unittest.TestCase):
                 self.assertIn("Secure", result.headers["Set-Cookie"])
                 self.assertEqual(client.get("/api/state").status_code, 200)
 
+    def test_unconfigured_private_mode_blocks_owner_access(self):
+        with patch.object(desk, "OWNER_TOKEN", ""):
+            self.assertEqual(self.client.get("/api/state").status_code, 503)
+            self.assertEqual(self.client.post("/api/session", json={"token":"test"}, headers=DASH).status_code, 503)
+
     def test_owner_data_requires_login_and_write_header(self):
         self.assertEqual(self.client.get("/api/state").status_code, 401)
         self.assertEqual(self.client.get("/api/export.csv").status_code, 401)

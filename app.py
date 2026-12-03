@@ -44,6 +44,18 @@ Currency = Annotated[str, Field(pattern=r"^[A-Z]{3}$")]
 EventId = Annotated[str, Field(pattern=r"^[a-zA-Z0-9._~-]{1,128}$")]
 
 
+def validate_hosted_config():
+    if not DATABASE_URL or not COOKIE_SECURE or DEMO or len(OWNER_TOKEN) < 24:
+        raise RuntimeError(
+            "Set DESK_DATABASE_URL, DESK_SECURE_COOKIE=1, and a strong DESK_OWNER_TOKEN. "
+            "Leave DESK_DEMO unset."
+        )
+
+
+if os.environ.get("VERCEL") == "1":
+    validate_hosted_config()
+
+
 class Input(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -154,6 +166,8 @@ def sign_session(timestamp):
 def owner(request: Request):
     if DEMO:
         return
+    if len(OWNER_TOKEN) < 24:
+        raise HTTPException(503, "Private mode requires a configured owner token.")
     timestamp, _, signature = request.cookies.get(SESSION_COOKIE, "").partition(".")
     if (
         not timestamp.isascii() or not timestamp.isdigit() or len(timestamp) > 12
@@ -373,8 +387,11 @@ def session(request: Request):
 def login(body: Login, request: Request, response: Response):
     if request.headers.get("x-desk-client") != "dashboard":
         raise HTTPException(403, "Sign in through the dashboard.")
-    if not DEMO and not hmac.compare_digest(body.token.encode(), OWNER_TOKEN.encode()):
-        raise HTTPException(401, "Invalid workspace access token.")
+    if not DEMO:
+        if len(OWNER_TOKEN) < 24:
+            raise HTTPException(503, "Private mode requires a configured owner token.")
+        if not hmac.compare_digest(body.token.encode(), OWNER_TOKEN.encode()):
+            raise HTTPException(401, "Invalid workspace access token.")
     stamp = str(int(time.time()))
     response.set_cookie(SESSION_COOKIE, f"{stamp}.{sign_session(stamp)}", max_age=SESSION_TTL,
                         httponly=True, secure=COOKIE_SECURE, samesite="strict")
